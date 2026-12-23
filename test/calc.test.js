@@ -10,6 +10,15 @@ const dish = (name, grams, confidence = 'high') => ({ name, aliases: [], grams_l
 test('calories come from the table', () => {
   assert.equal(priceDish(dish('steamed white rice', 200), foods).kcal.likely, 260);
 });
+test('rate is the mean of table and web', () => {
+  const d = priceDish(dish('steamed white rice', 200), foods, { 'steamed white rice': 150 });
+  assert.equal(d.kcalPer100g, 140);
+  assert.equal(d.kcal.likely, 280);
+});
+test('visible extras are priced in code', () => {
+  const meal = buildMeal({ is_food: true, dishes: [dish('roti', 40)], extras: [{ type: 'butter', on: 'roti', level: 'light', grams_low: 10, grams_likely: 10, grams_high: 10, confidence: 'high' }] }, foods);
+  assert.equal(meal.extras[0].kcal.likely, 70);
+});
 test('unsure portions give a range', () => {
   const k = priceDish(dish('dal', 200, 'low'), foods).kcal;
   assert.ok(k.low < k.likely && k.likely < k.high);

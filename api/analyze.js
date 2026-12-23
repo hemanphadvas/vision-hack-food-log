@@ -1,4 +1,4 @@
-import { apiKey, look } from '../lib/vision.js';
+import { apiKey, look, lookupWeb } from '../lib/vision.js';
 import { loadTable } from '../lib/foods.js';
 import { buildMeal } from '../lib/calc.js';
 
@@ -20,7 +20,9 @@ export default async function handler(req, res) {
   try {
     const table = await loadTable();
     const { seen, ...usage } = await look(m[2], m[1]);
-    reply(res, 200, { ...buildMeal(seen, table.foods), table: table.source, ...usage, ms: Date.now() - start });
+    const names = seen.is_food ? [...(seen.dishes || []), ...(seen.question?.options || [])].map((d) => d.name) : [];
+    const { web, sources, status } = await lookupWeb(names);
+    reply(res, 200, { ...buildMeal(seen, table.foods, web), webStatus: status, sources, table: table.source, ...usage, ms: Date.now() - start });
   } catch (err) {
     console.error(err);
     const why = [400, 401, 403].includes(err?.status) ? 'Gemini rejected the request, check the API key' : err?.status === 429 ? 'Free quota used up or rate limited, try again later' : 'Analysis failed, try again';

@@ -2,89 +2,171 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
 <title>Food Log</title>
 <style>
-  :root { color-scheme: light dark; --line: #8884; --accent: #0a7d5a; }
-  body { font: 16px/1.45 system-ui, sans-serif; max-width: 480px; margin: 0 auto; padding: 16px; }
-  h1 { font-size: 1.3rem; margin: 0 0 12px; } h2 { font-size: 1.05rem; margin: 24px 0 8px; }
-  .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .btn { display: block; text-align: center; padding: 14px; border-radius: 10px; background: var(--accent); color: #fff; cursor: pointer; font-weight: 600; }
-  .btn.alt { background: transparent; color: inherit; border: 1px solid var(--line); }
-  input[type=file] { display: none; }
-  img { width: 100%; max-height: 45vh; object-fit: cover; border-radius: 10px; margin-top: 12px; }
-  .card { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-top: 12px; }
-  .row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  :root { color-scheme: dark; --bg: #000; --card: #1c1c1e; --line: #38383a; --text: #fff; --dim: #98989f; --ring: #fa114f; --ring2: #ff5e8a; }
+  * { box-sizing: border-box; }
+  body { font: 16px/1.4 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; background: var(--bg); color: var(--text); max-width: 440px; margin: 0 auto; padding: 16px 16px 110px; }
+  h1 { font-size: 1.7rem; margin: 4px 0 12px; } h2 { font-size: 1.1rem; margin: 24px 0 8px; }
+  .card { background: var(--card); border-radius: 18px; padding: 16px; margin-top: 12px; }
+  .hero { text-align: center; }
+  .ring { width: 220px; height: 220px; display: block; margin: 0 auto; }
+  .ring circle { fill: none; stroke-width: 18; }
+  .ring .track { stroke: #fa114f33; }
+  .ring .arc { stroke: url(#g); stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; transition: stroke-dashoffset .8s ease; }
+  .ring text { fill: var(--text); text-anchor: middle; }
+  .ring .big { font-size: 40px; font-weight: 700; }
+  .ring .sub { font-size: 13px; fill: var(--dim); }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
   .row:last-child { border: 0; }
-  small { opacity: .7; display: block; }
-  .total { font-size: 1.4rem; font-weight: 700; margin: 4px 0; }
-  button { font: inherit; padding: 8px 12px; margin: 4px 4px 0 0; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: inherit; }
-  .warn { background: #b7791f22; border: 1px solid #b7791f; border-radius: 8px; padding: 8px 10px; margin-bottom: 12px; font-size: .9rem; }
+  .kcal { font-weight: 600; white-space: nowrap; text-align: right; }
+  small { color: var(--dim); display: block; font-size: .8rem; font-weight: 400; }
+  .total { font-size: 2.2rem; font-weight: 700; }
+  a { color: #64d2ff; }
+  button { font: inherit; padding: 8px 14px; margin: 6px 6px 0 0; border-radius: 99px; border: 0; background: #2c2c2e; color: var(--text); cursor: pointer; }
+  .del { padding: 4px 10px; margin: 0; color: var(--dim); }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 10px; justify-content: center; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: #000d; backdrop-filter: blur(12px); }
+  .btn { flex: 1; max-width: 200px; text-align: center; padding: 15px; border-radius: 99px; background: var(--ring); font-weight: 600; cursor: pointer; }
+  .btn.alt { background: #2c2c2e; }
+  input[type=file] { display: none; }
+  img { width: 100%; max-height: 40vh; object-fit: cover; border-radius: 18px; margin-top: 12px; }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .day { margin: 0; padding: 6px 0; border-radius: 10px; background: none; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .75rem; color: var(--dim); }
+  .day.on { background: #2c2c2e; color: var(--text); }
+  .col { height: 70px; width: 10px; border-radius: 5px; background: #fa114f22; display: flex; align-items: flex-end; overflow: hidden; }
+  .col i { width: 100%; background: var(--ring); border-radius: 5px; }
+  .warn { color: #ffb340; font-size: .8rem; margin-top: 8px; }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <h1>Food Log</h1>
-<div class="warn" id="sample" hidden><b>Sample nutrition table.</b> INDB is not loaded. Calorie values are rough, hand-entered figures for common Indian dishes.</div>
-<div class="buttons">
+
+<div class="card hero">
+  <svg class="ring" viewBox="0 0 220 220" role="img" aria-labelledby="ringNum ringSub">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fa114f"/><stop offset="1" stop-color="#ff5e8a"/></linearGradient></defs>
+    <circle class="track" cx="110" cy="110" r="96"/>
+    <circle class="arc" id="arc" cx="110" cy="110" r="96"/>
+    <text class="big" id="ringNum" x="110" y="112">0</text>
+    <text class="sub" id="ringSub" x="110" y="138"></text>
+  </svg>
+  <button id="goal">Change daily goal</button>
+  <div class="warn" id="sample" hidden><b>Sample nutrition table</b>, not INDB. Values are rough.</div>
+</div>
+
+<img id="preview" alt="Selected meal" hidden>
+<div id="result" aria-live="polite"></div>
+
+<h2>Last 7 days</h2>
+<div class="card week" id="week"></div>
+<h2 id="dayTitle">Today</h2>
+<div id="log" class="card"></div>
+
+<div class="bar">
   <label class="btn">Take photo<input type="file" accept="image/*" capture="environment"></label>
   <label class="btn alt">Upload<input type="file" accept="image/*"></label>
 </div>
-<img id="preview" alt="Selected meal" hidden>
-<div id="result" aria-live="polite"></div>
-<h2>Today</h2>
-<div id="log" class="card"></div>
 
 <script>
 const KEY = 'foodlog.v1';
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
-const today = () => new Date().toLocaleDateString('en-CA');
-const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
-const save = (meals) => { try { localStorage.setItem(KEY, JSON.stringify(meals)); } catch { alert('Could not save: browser storage is blocked or full.'); } };
+const dayKey = (date = new Date()) => date.toLocaleDateString('en-CA');
+const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { alert('Could not save: browser storage is blocked or full.'); } };
+const load = () => read(KEY, []);
+const goal = () => read(KEY + '.goal', 2000);
+let selected = dayKey();
 
-const total = (dishes) => dishes.reduce((t, d) => d.kcal ? { low: t.low + d.kcal.low, likely: t.likely + d.kcal.likely, high: t.high + d.kcal.high } : t, { low: 0, likely: 0, high: 0 });
-const show = (k) => (k.high - k.low > k.likely * 0.12) ? `${k.low}–${k.high} kcal` : `~${k.likely} kcal`;
-const uncounted = (dishes) => dishes.filter((d) => !d.kcal).length;
+const items = (meal) => [...meal.dishes, ...(meal.extras || [])];
+const total = (list) => list.reduce((t, d) => d.kcal ? { low: t.low + d.kcal.low, likely: t.likely + d.kcal.likely, high: t.high + d.kcal.high } : t, { low: 0, likely: 0, high: 0 });
+const uncertain = (k) => k.high - k.low > k.likely * 0.12;
+const range = (k) => uncertain(k) ? `range ${k.low}–${k.high}` : '';
+const grams = (d) => d.gramsHigh - d.gramsLow > d.grams * 0.12 ? `${d.gramsLow}–${d.gramsHigh} g` : `~${d.grams} g`;
 
 function putMeal(meal) {
-  const meals = load().filter((m) => m.id !== meal.id);
-  meals.push(meal);
-  save(meals);
+  write(KEY, [...load().filter((m) => m.id !== meal.id), meal]);
+  selected = meal.day;
   renderLog();
 }
 
+function renderRing(eaten) {
+  const length = 2 * Math.PI * 96;
+  const arc = $('arc');
+  arc.style.strokeDasharray = length;
+  arc.style.strokeDashoffset = length * (1 - Math.min(1, eaten / goal()));
+  arc.style.visibility = eaten ? 'visible' : 'hidden';
+  $('ringNum').textContent = eaten;
+  $('ringSub').textContent = eaten > goal() ? `${eaten - goal()} over ${goal()} kcal` : `of ${goal()} kcal today`;
+}
+
 function renderLog() {
-  const meals = load().filter((m) => m.day === today()).sort((a, b) => a.id - b.id);
+  const meals = load();
+  const sumFor = (day) => total(meals.filter((m) => m.day === day).flatMap(items));
+  renderRing(sumFor(dayKey()).likely);
+
+  const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return d; });
+  const peak = Math.max(goal(), ...days.map((d) => sumFor(dayKey(d)).likely));
+  $('week').replaceChildren(...days.map((d) => {
+    const key = dayKey(d);
+    const b = el('button', null, key === selected ? 'day on' : 'day');
+    b.setAttribute('aria-label', `${d.toDateString()}, ${sumFor(key).likely} kcal`);
+    const col = el('span', null, 'col');
+    const fill = el('i');
+    fill.style.height = `${(100 * sumFor(key).likely) / peak}%`;
+    col.append(fill);
+    b.append(col, el('span', d.toLocaleDateString([], { weekday: 'narrow' })));
+    b.onclick = () => { selected = key; renderLog(); };
+    return b;
+  }));
+
+  const list = meals.filter((m) => m.day === selected).sort((a, b) => a.id - b.id);
+  const sum = sumFor(selected);
+  $('dayTitle').textContent = `${selected === dayKey() ? 'Today' : new Date(selected + 'T12:00').toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' })}${list.length ? ` · ${sum.likely} kcal` : ''}`;
   const box = $('log');
   box.replaceChildren();
-  if (!meals.length) return box.append(el('small', 'No meals yet.'));
-  const all = meals.flatMap((m) => m.dishes);
-  box.append(el('div', show(total(all)), 'total'));
-  if (uncounted(all)) box.append(el('small', `${uncounted(all)} item(s) not counted.`));
-  for (const m of meals) {
+  if (!list.length) return box.append(el('small', 'No meals logged.'));
+  for (const m of list) {
     const row = el('div', null, 'row');
     const left = el('div', m.dishes.map((d) => d.name).join(', '));
-    left.append(el('small', `${new Date(m.id).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · ${show(total(m.dishes))}`));
-    const del = el('button', 'Delete');
-    del.onclick = () => { save(load().filter((x) => x.id !== m.id)); renderLog(); };
-    row.append(left, del);
+    const missing = m.dishes.filter((d) => !d.kcal).length;
+    left.append(el('small', [new Date(m.id).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), range(total(items(m))), missing && `${missing} not counted`].filter(Boolean).join(' · ')));
+    const right = el('div', `${total(items(m)).likely} kcal`, 'kcal');
+    const del = el('button', 'Delete', 'del');
+    del.onclick = () => { write(KEY, load().filter((x) => x.id !== m.id)); renderLog(); };
+    right.append(el('br'), del);
+    row.append(left, right);
     box.append(row);
   }
 }
 
-function renderMeal(meal, question, meta) {
+function itemRow(name, detail, kcal) {
+  const row = el('div', null, 'row');
+  const left = el('div', name);
+  left.append(el('small', detail));
+  const right = el('div', kcal ? `${kcal.likely} kcal` : '—', 'kcal');
+  if (kcal) right.append(el('small', range(kcal)));
+  row.append(left, right);
+  return row;
+}
+
+function rates(d) {
+  if (d.kcalPer100g == null) return 'no calorie data';
+  if (d.tablePer100g && d.webPer100g) return `${d.kcalPer100g} kcal/100 g (mean of table ${d.tablePer100g} and web ${d.webPer100g})`;
+  return `${d.kcalPer100g} kcal/100 g (${d.tablePer100g ? 'table only' : 'web only'})`;
+}
+
+function renderMeal(meal, question, info) {
   const card = el('div', null, 'card');
-  card.append(el('div', show(total(meal.dishes)), 'total'));
-  if (uncounted(meal.dishes)) card.append(el('small', `Excludes ${uncounted(meal.dishes)} item(s) not in the table.`));
-  for (const d of meal.dishes) {
-    const row = el('div', null, 'row');
-    const left = el('div', d.name);
-    const grams = d.gramsHigh - d.gramsLow > d.grams * 0.12 ? `${d.gramsLow}–${d.gramsHigh} g` : `~${d.grams} g`;
-    left.append(el('small', d.matched ? `${grams} · table: ${d.matched}${d.exact ? '' : ' (closest match)'} · ${d.kcalPer100g} kcal/100 g` : `${grams} · not in table`));
-    row.append(left, el('div', d.kcal ? show(d.kcal) : '—'));
-    card.append(row);
-  }
+  const sum = total(items(meal));
+  card.append(el('div', `${sum.likely} kcal`, 'total'), el('small', range(sum) || 'mean estimate'));
+  const missing = meal.dishes.filter((d) => !d.kcal).length;
+  if (missing) card.append(el('small', `Excludes ${missing} item(s) with no calorie data.`));
+  for (const d of meal.dishes) card.append(itemRow(d.name, `${grams(d)} · ${rates(d)}${d.matched && !d.exact ? ` · closest table match: ${d.matched}` : ''}`, d.kcal));
+  for (const x of meal.extras || []) card.append(itemRow(`+ ${x.type} (${x.level})`, `on ${x.on} · ${grams(x)} · ${x.kcalPer100g} kcal/100 g`, x.kcal));
+  if (!(meal.extras || []).length) card.append(el('small', 'No extra oil, butter or toppings seen.'));
   if (question) {
     const q = el('div', null, 'card');
     q.append(el('b', question.text), el('br'));
@@ -93,13 +175,26 @@ function renderMeal(meal, question, meta) {
       b.onclick = () => {
         meal.dishes[question.dishIndex] = o.dish;
         putMeal(meal);
-        renderMeal(meal, null, meta);
+        renderMeal(meal, null, info);
       };
       q.append(b);
     }
     card.append(q);
   }
-  card.append(el('small', 'Saved to today’s log.'), el('small', meta));
+  if (info.scale) card.append(el('small', `Size judged from: ${info.scale}`));
+  if (info.webStatus !== 'ok') card.append(el('div', 'Web calorie lookup was unavailable, so the table alone was used.', 'warn'));
+  if (info.sources?.length) {
+    const line = el('small', 'Web sources: ');
+    info.sources.forEach((s, i) => {
+      const a = el('a', s.title);
+      a.href = s.url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      line.append(i ? ', ' : '', a);
+    });
+    card.append(line);
+  }
+  card.append(el('small', 'Saved to today’s log.'), el('small', info.meta));
   $('result').replaceChildren(card);
 }
 
@@ -125,7 +220,8 @@ async function analyze(file) {
   if (busy) return;
   busy = true;
   const start = performance.now();
-  message('Looking at your photo…');
+  message('Finding the food, sizing it and looking up calories…');
+  $('result').scrollIntoView({ behavior: 'smooth' });
   try {
     const image = await shrink(file).catch(() => { throw new Error('Could not read that image. Try a JPEG or PNG.'); });
     $('preview').src = image;
@@ -138,9 +234,9 @@ async function analyze(file) {
     const cost = data.costUsd == null ? 'cost unknown' : data.costUsd === 0 ? '$0 (free tier)' : `$${data.costUsd.toFixed(4)}`;
     const meta = `Time ${secs}s · cost ${cost} · ${data.model}`;
     if (!data.isFood) return message(`This does not look like food, so nothing was logged. ${meta}`);
-    const meal = { id: Date.now(), day: today(), dishes: data.dishes };
+    const meal = { id: Date.now(), day: dayKey(), dishes: data.dishes, extras: data.extras };
     putMeal(meal);
-    renderMeal(meal, data.question, meta);
+    renderMeal(meal, data.question, { meta, scale: data.scale, sources: data.sources, webStatus: data.webStatus });
   } catch (err) {
     message(err.message);
   } finally { busy = false; }
@@ -149,6 +245,10 @@ async function analyze(file) {
 for (const input of document.querySelectorAll('input[type=file]')) {
   input.onchange = () => { if (input.files[0]) analyze(input.files[0]); input.value = ''; };
 }
+$('goal').onclick = () => {
+  const n = Math.round(Number(prompt('Daily calorie goal (kcal)', goal())));
+  if (n >= 500 && n <= 10000) { write(KEY + '.goal', n); renderLog(); }
+};
 // Label the sample table before the first photo.
 fetch('/analyze').then((r) => r.json()).then((d) => { $('sample').hidden = d.table !== 'SAMPLE'; }).catch(() => {});
 renderLog();

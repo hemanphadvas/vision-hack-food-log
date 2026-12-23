@@ -26,19 +26,22 @@ Put the INDB `.csv` or `.xlsx` (columns `food_name`, `energy_kcal` per 100 g; fi
 ## How it works
 
 - `POST /analyze` with `{"image": "data:image/jpeg;base64,..."}`.
-- Gemini (`gemini-3.8-flash`, override with `GEMINI_MODEL`; falls back to `gemini-flash-latest`, then `gemini-3.5-flash-lite`, on a missing model, quota or server error) returns dish names, gram estimates, a confidence and at most one question. Its output schema has no calorie field.
-- `lib/calc.js` matches each dish to the table by word overlap and computes `grams × kcal/100 g`. Low confidence or a loose match widens the range. Unmatched dishes are shown and left out of the total.
+- Gemini (`gemini-3.8-flash`, override with `GEMINI_MODEL`; falls back to `gemini-flash-latest`, then `gemini-3.5-flash-lite`) separates the food from plate, hand, tray and spoon, uses them to judge size, and returns dish names, grams, visible extras (oil, ghee, butter, cream, sugar, nuts and so on) and at most one question.
+- A second call uses Google Search for typical kcal per 100 g of each dish. It is ignored unless a search actually ran.
+- `lib/calc.js` does all the arithmetic. The rate is the mean of the table and web values, or whichever exists; the app shows which. The web number is read from search results by the model, so it is less reliable than a table.
+- Extras are priced from a small fixed list in `lib/calc.js`.
+- The headline is the likely value, with a range beneath when unsure.
+- Daily ring against an editable goal, a 7-day view and meal times, stored in `localStorage`.
 - Writing inside a photo is treated as data, not instructions.
-- The daily log lives in the browser's `localStorage`.
 - Time is measured on the phone (resize, upload, model). Cost shows $0 because the key is assumed to be on the free tier; with billing enabled on the key that figure is wrong.
 - No depth sensors.
 
-`npm test` checks the arithmetic and table matching.
+`npm test` checks the arithmetic, table matching and model fallback.
 
 ## Limitations
 
 - Portion size from one photo is a guess, often off by 30% or more. It has not been measured against weighed food.
-- Hidden oil, ghee and sugar are invisible; table values assume a typical recipe.
+- Hidden oil, ghee and sugar are invisible; only visible extras are added, and table values assume a typical recipe.
 - The log is per browser. No sync or export.
 - `/analyze` has no login or rate limit: anyone with the URL can use up your free quota.
 - Free tier limits are low, and Google's terms allow free-tier inputs (your photos) to be used to improve its products.
