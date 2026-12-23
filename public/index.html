@@ -49,14 +49,21 @@
   .gauge em { position: absolute; top: -2px; width: 3px; height: 10px; margin-left: -1px; background: #fff; }
   .error { color: #ff6b8f; }
   a { color: #64d2ff; }
+  .actions { display: flex; justify-content: center; gap: 10px; margin: 10px 0; }
+  .actions .btn { min-width: 160px; text-align: center; padding: 12px 18px; }
+  .charts { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .chart { background: #1c1c1e; border-radius: 18px; padding: 4px 14px 12px; }
+  .hbar { display: grid; grid-template-columns: 90px 1fr 46px; gap: 8px; align-items: center; font-size: .75rem; margin-top: 4px; }
+  .hbar span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--dim); }
+  .hbar div { height: 10px; border-radius: 5px; background: #2c2c2e; overflow: hidden; }
+  .hbar i { display: block; height: 100%; border-radius: 5px; }
+  .hbar b { text-align: right; }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <header>
   <h1>Food Log</h1>
-  <label class="btn">Take photo<input type="file" accept="image/*" capture="environment"></label>
-  <label class="btn alt">Upload<input type="file" accept="image/*"></label>
 </header>
 <main>
   <aside>
@@ -78,6 +85,15 @@
     <small id="sample" hidden>Nutrition values: built-in sample table (not INDB), approximate.</small>
   </section>
 </main>
+<nav class="actions">
+  <label class="btn">Take photo<input type="file" accept="image/*" capture="environment"></label>
+  <label class="btn alt">Upload<input type="file" accept="image/*"></label>
+</nav>
+<div class="charts">
+  <div class="chart"><h2>Calories, last 7 days</h2><div id="cDays"></div></div>
+  <div class="chart"><h2>Calories by food</h2><div id="cKcal"></div></div>
+  <div class="chart"><h2>Portion size by food (g)</h2><div id="cGrams"></div></div>
+</div>
 
 <script>
 const KEY = 'foodlog.v1';
@@ -112,6 +128,31 @@ function renderRing(eaten) {
   $('ringSub').textContent = eaten > goal() ? `${eaten - goal()} over ${goal()} kcal` : `${eaten} of ${goal()} kcal`;
 }
 
+function bars(id, rows, color) {
+  const max = Math.max(1, ...rows.map((r) => r[1]));
+  $(id).replaceChildren(...rows.map(([label, value]) => {
+    const row = el('div', null, 'hbar');
+    const track = el('div');
+    const fill = el('i');
+    fill.style.width = `${(100 * value) / max}%`;
+    fill.style.background = color;
+    track.append(fill);
+    row.append(el('span', label), track, el('b', value));
+    return row;
+  }));
+  if (!rows.length) $(id).append(el('small', 'No data yet.'));
+}
+
+// Sums one number per food across the selected day's meals.
+function byFood(list, pick) {
+  const sums = {};
+  for (const item of list.flatMap(items)) {
+    const name = item.name || item.type;
+    sums[name] = (sums[name] || 0) + pick(item);
+  }
+  return Object.entries(sums).sort((a, b) => b[1] - a[1]).slice(0, 6);
+}
+
 function renderLog() {
   const meals = load();
   const sumFor = (day) => total(meals.filter((m) => m.day === day).flatMap(items));
@@ -135,6 +176,9 @@ function renderLog() {
   const list = meals.filter((m) => m.day === selected).sort((a, b) => a.id - b.id);
   const sum = sumFor(selected);
   $('dayTitle').textContent = `${selected === dayKey() ? 'Today' : new Date(selected + 'T12:00').toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' })}${list.length ? ` · ${sum.likely} kcal` : ''}`;
+  bars('cDays', days.map((d) => [d.toLocaleDateString([], { weekday: 'short', day: 'numeric' }), sumFor(dayKey(d)).likely]), '#fa114f');
+  bars('cKcal', byFood(list, (x) => x.kcal?.likely || 0), '#30d158');
+  bars('cGrams', byFood(list, (x) => x.grams || 0), '#64d2ff');
   const box = $('log');
   box.replaceChildren();
   if (!list.length) return box.append(el('small', 'No meals logged.'));
