@@ -135,7 +135,7 @@ async function analyze(file) {
     if (!res.ok) throw new Error(data.error || `Server error ${res.status}`);
     $('sample').hidden = data.table !== 'SAMPLE';
     const secs = ((performance.now() - start) / 1000).toFixed(1);
-    const cost = data.costUsd == null ? 'cost unknown' : `$${data.costUsd.toFixed(4)}`;
+    const cost = data.costUsd == null ? 'cost unknown' : data.costUsd === 0 ? '$0 (free tier)' : `$${data.costUsd.toFixed(4)}`;
     const meta = `Time ${secs}s · cost ${cost} · ${data.model}`;
     if (!data.isFood) return message(`This does not look like food, so nothing was logged. ${meta}`);
     const meal = { id: Date.now(), day: today(), dishes: data.dishes };

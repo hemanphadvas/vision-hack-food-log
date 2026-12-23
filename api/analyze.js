@@ -16,14 +16,14 @@ export default async function handler(req, res) {
   const m = /^data:([^;]+);base64,([A-Za-z0-9+/=]+)$/.exec(req.body?.image || '');
   if (!m || !TYPES.has(m[1])) return reply(res, 400, { error: 'Send {"image": "data:image/jpeg;base64,..."}' });
   if (m[2].length > 4_000_000) return reply(res, 413, { error: 'Photo too large' });
-  if (!process.env.ANTHROPIC_API_KEY) return reply(res, 500, { error: 'ANTHROPIC_API_KEY is not set on the server' });
+  if (!process.env.GEMINI_API_KEY) return reply(res, 500, { error: 'GEMINI_API_KEY is not set on the server' });
   try {
     const table = await loadTable();
     const { seen, ...usage } = await look(m[2], m[1]);
     reply(res, 200, { ...buildMeal(seen, table.foods), table: table.source, ...usage, ms: Date.now() - start });
   } catch (err) {
     console.error(err);
-    const why = err?.status === 401 ? 'API key was rejected' : err?.status === 429 ? 'Rate limited, try again shortly' : 'Analysis failed, try again';
+    const why = [400, 401, 403].includes(err?.status) ? 'Gemini rejected the request, check the API key' : err?.status === 429 ? 'Free quota used up or rate limited, try again later' : 'Analysis failed, try again';
     reply(res, 502, { error: why });
   }
 }
