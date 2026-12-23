@@ -21,8 +21,8 @@ export default async function handler(req, res) {
     const table = await loadTable();
     const { seen, ...usage } = await look(m[2], m[1]);
     const names = seen.is_food ? [...(seen.dishes || []), ...(seen.question?.options || [])].map((d) => d.name) : [];
-    const { web, sources, status } = await lookupWeb(names);
-    reply(res, 200, { ...buildMeal(seen, table.foods, web), webStatus: status, sources, table: table.source, ...usage, ms: Date.now() - start });
+    const { web, sources, status, note } = await lookupWeb(names);
+    reply(res, 200, { ...buildMeal(seen, table.foods, web), webStatus: status, webNote: note, sources, table: table.source, ...usage, ms: Date.now() - start });
   } catch (err) {
     console.error(err);
     const why = [400, 401, 403].includes(err?.status) ? 'Groq rejected the request, check the API key' : err?.status === 429 ? 'Free quota used up or rate limited, try again later' : 'Analysis failed, try again';
