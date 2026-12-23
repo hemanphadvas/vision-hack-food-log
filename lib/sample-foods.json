@@ -1,0 +1,439 @@
+[
+ {
+  "name": "Roti / chapati",
+  "aliases": [
+   "roti",
+   "chapati",
+   "phulka"
+  ],
+  "kcal_per_100g": 264
+ },
+ {
+  "name": "Paratha, plain",
+  "aliases": [
+   "paratha",
+   "plain paratha"
+  ],
+  "kcal_per_100g": 320
+ },
+ {
+  "name": "Aloo paratha",
+  "aliases": [
+   "aloo paratha"
+  ],
+  "kcal_per_100g": 250
+ },
+ {
+  "name": "Naan",
+  "aliases": [
+   "naan",
+   "butter naan"
+  ],
+  "kcal_per_100g": 310
+ },
+ {
+  "name": "Puri",
+  "aliases": [
+   "puri",
+   "poori"
+  ],
+  "kcal_per_100g": 360
+ },
+ {
+  "name": "Bhatura",
+  "aliases": [
+   "bhatura"
+  ],
+  "kcal_per_100g": 330
+ },
+ {
+  "name": "Steamed white rice",
+  "aliases": [
+   "rice",
+   "white rice",
+   "chawal",
+   "steamed rice",
+   "plain rice"
+  ],
+  "kcal_per_100g": 130
+ },
+ {
+  "name": "Jeera rice",
+  "aliases": [
+   "jeera rice"
+  ],
+  "kcal_per_100g": 165
+ },
+ {
+  "name": "Vegetable pulao",
+  "aliases": [
+   "pulao",
+   "pulav",
+   "veg pulao"
+  ],
+  "kcal_per_100g": 160
+ },
+ {
+  "name": "Vegetable biryani",
+  "aliases": [
+   "veg biryani",
+   "vegetable biryani"
+  ],
+  "kcal_per_100g": 160
+ },
+ {
+  "name": "Chicken biryani",
+  "aliases": [
+   "chicken biryani",
+   "biryani"
+  ],
+  "kcal_per_100g": 190
+ },
+ {
+  "name": "Curd rice",
+  "aliases": [
+   "curd rice"
+  ],
+  "kcal_per_100g": 120
+ },
+ {
+  "name": "Khichdi",
+  "aliases": [
+   "khichdi"
+  ],
+  "kcal_per_100g": 120
+ },
+ {
+  "name": "Poha",
+  "aliases": [
+   "poha"
+  ],
+  "kcal_per_100g": 160
+ },
+ {
+  "name": "Upma",
+  "aliases": [
+   "upma"
+  ],
+  "kcal_per_100g": 150
+ },
+ {
+  "name": "Idli",
+  "aliases": [
+   "idli"
+  ],
+  "kcal_per_100g": 135
+ },
+ {
+  "name": "Plain dosa",
+  "aliases": [
+   "dosa",
+   "plain dosa"
+  ],
+  "kcal_per_100g": 185
+ },
+ {
+  "name": "Masala dosa",
+  "aliases": [
+   "masala dosa"
+  ],
+  "kcal_per_100g": 190
+ },
+ {
+  "name": "Uttapam",
+  "aliases": [
+   "uttapam"
+  ],
+  "kcal_per_100g": 170
+ },
+ {
+  "name": "Medu vada",
+  "aliases": [
+   "medu vada",
+   "vada",
+   "vadai"
+  ],
+  "kcal_per_100g": 300
+ },
+ {
+  "name": "Sambar",
+  "aliases": [
+   "sambar",
+   "sambhar"
+  ],
+  "kcal_per_100g": 65
+ },
+ {
+  "name": "Coconut chutney",
+  "aliases": [
+   "coconut chutney",
+   "chutney"
+  ],
+  "kcal_per_100g": 200
+ },
+ {
+  "name": "Green chutney",
+  "aliases": [
+   "green chutney",
+   "mint chutney"
+  ],
+  "kcal_per_100g": 60
+ },
+ {
+  "name": "Dal tadka",
+  "aliases": [
+   "dal",
+   "dal tadka",
+   "dal fry",
+   "toor dal",
+   "yellow dal"
+  ],
+  "kcal_per_100g": 110
+ },
+ {
+  "name": "Dal makhani",
+  "aliases": [
+   "dal makhani"
+  ],
+  "kcal_per_100g": 150
+ },
+ {
+  "name": "Rajma curry",
+  "aliases": [
+   "rajma",
+   "rajma curry",
+   "kidney bean curry"
+  ],
+  "kcal_per_100g": 120
+ },
+ {
+  "name": "Chole",
+  "aliases": [
+   "chole",
+   "chana masala",
+   "chickpea curry"
+  ],
+  "kcal_per_100g": 160
+ },
+ {
+  "name": "Palak paneer",
+  "aliases": [
+   "palak paneer"
+  ],
+  "kcal_per_100g": 140
+ },
+ {
+  "name": "Paneer butter masala",
+  "aliases": [
+   "paneer butter masala",
+   "paneer makhani",
+   "shahi paneer"
+  ],
+  "kcal_per_100g": 230
+ },
+ {
+  "name": "Paneer, raw",
+  "aliases": [
+   "paneer",
+   "paneer cubes"
+  ],
+  "kcal_per_100g": 290
+ },
+ {
+  "name": "Mixed vegetable curry",
+  "aliases": [
+   "mixed vegetable curry",
+   "sabzi",
+   "vegetable curry"
+  ],
+  "kcal_per_100g": 100
+ },
+ {
+  "name": "Aloo gobi",
+  "aliases": [
+   "aloo gobi",
+   "gobi sabzi"
+  ],
+  "kcal_per_100g": 100
+ },
+ {
+  "name": "Bhindi fry",
+  "aliases": [
+   "bhindi",
+   "bhindi masala",
+   "okra fry"
+  ],
+  "kcal_per_100g": 120
+ },
+ {
+  "name": "Chicken curry",
+  "aliases": [
+   "chicken curry"
+  ],
+  "kcal_per_100g": 150
+ },
+ {
+  "name": "Butter chicken",
+  "aliases": [
+   "butter chicken",
+   "murgh makhani"
+  ],
+  "kcal_per_100g": 195
+ },
+ {
+  "name": "Egg curry",
+  "aliases": [
+   "egg curry"
+  ],
+  "kcal_per_100g": 140
+ },
+ {
+  "name": "Boiled egg",
+  "aliases": [
+   "boiled egg",
+   "egg"
+  ],
+  "kcal_per_100g": 155
+ },
+ {
+  "name": "Omelette",
+  "aliases": [
+   "omelette",
+   "omelet"
+  ],
+  "kcal_per_100g": 180
+ },
+ {
+  "name": "Fish curry",
+  "aliases": [
+   "fish curry"
+  ],
+  "kcal_per_100g": 130
+ },
+ {
+  "name": "Curd / dahi",
+  "aliases": [
+   "curd",
+   "dahi",
+   "yogurt"
+  ],
+  "kcal_per_100g": 62
+ },
+ {
+  "name": "Raita",
+  "aliases": [
+   "raita"
+  ],
+  "kcal_per_100g": 70
+ },
+ {
+  "name": "Salad, raw vegetables",
+  "aliases": [
+   "salad",
+   "onion salad",
+   "kachumber"
+  ],
+  "kcal_per_100g": 30
+ },
+ {
+  "name": "Papad, roasted",
+  "aliases": [
+   "papad",
+   "papadum"
+  ],
+  "kcal_per_100g": 370
+ },
+ {
+  "name": "Mango pickle",
+  "aliases": [
+   "pickle",
+   "achar"
+  ],
+  "kcal_per_100g": 180
+ },
+ {
+  "name": "Samosa",
+  "aliases": [
+   "samosa"
+  ],
+  "kcal_per_100g": 300
+ },
+ {
+  "name": "Pakora",
+  "aliases": [
+   "pakora",
+   "pakoda",
+   "bhajji"
+  ],
+  "kcal_per_100g": 310
+ },
+ {
+  "name": "Pav bhaji (bhaji)",
+  "aliases": [
+   "pav bhaji",
+   "bhaji"
+  ],
+  "kcal_per_100g": 110
+ },
+ {
+  "name": "Pav bread",
+  "aliases": [
+   "pav",
+   "bread roll",
+   "bun"
+  ],
+  "kcal_per_100g": 285
+ },
+ {
+  "name": "Gulab jamun",
+  "aliases": [
+   "gulab jamun"
+  ],
+  "kcal_per_100g": 320
+ },
+ {
+  "name": "Rasgulla",
+  "aliases": [
+   "rasgulla"
+  ],
+  "kcal_per_100g": 185
+ },
+ {
+  "name": "Kheer",
+  "aliases": [
+   "kheer",
+   "payasam"
+  ],
+  "kcal_per_100g": 140
+ },
+ {
+  "name": "Jalebi",
+  "aliases": [
+   "jalebi"
+  ],
+  "kcal_per_100g": 370
+ },
+ {
+  "name": "Banana",
+  "aliases": [
+   "banana"
+  ],
+  "kcal_per_100g": 89
+ },
+ {
+  "name": "Apple",
+  "aliases": [
+   "apple"
+  ],
+  "kcal_per_100g": 52
+ },
+ {
+  "name": "Chai with milk and sugar",
+  "aliases": [
+   "chai",
+   "tea",
+   "masala chai"
+  ],
+  "kcal_per_100g": 55
+ }
+]

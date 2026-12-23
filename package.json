@@ -1,0 +1,17 @@
+{
+  "name": "vision-hack-food-log",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "prestart": "npm install --no-audit --no-fund",
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "read-excel-file": "^9.3.32"
+  }
+}

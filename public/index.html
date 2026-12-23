@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food Log</title>
+<style>
+  :root { color-scheme: light dark; --line: #8884; --accent: #0a7d5a; }
+  body { font: 16px/1.45 system-ui, sans-serif; max-width: 480px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.3rem; margin: 0 0 12px; } h2 { font-size: 1.05rem; margin: 24px 0 8px; }
+  .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btn { display: block; text-align: center; padding: 14px; border-radius: 10px; background: var(--accent); color: #fff; cursor: pointer; font-weight: 600; }
+  .btn.alt { background: transparent; color: inherit; border: 1px solid var(--line); }
+  input[type=file] { display: none; }
+  img { width: 100%; max-height: 45vh; object-fit: cover; border-radius: 10px; margin-top: 12px; }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-top: 12px; }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .row:last-child { border: 0; }
+  small { opacity: .7; display: block; }
+  .total { font-size: 1.4rem; font-weight: 700; margin: 4px 0; }
+  button { font: inherit; padding: 8px 12px; margin: 4px 4px 0 0; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: inherit; }
+  .warn { background: #b7791f22; border: 1px solid #b7791f; border-radius: 8px; padding: 8px 10px; margin-bottom: 12px; font-size: .9rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<h1>Food Log</h1>
+<div class="warn" id="sample" hidden><b>Sample nutrition table.</b> INDB is not loaded. Calorie values are rough, hand-entered figures for common Indian dishes.</div>
+<div class="buttons">
+  <label class="btn">Take photo<input type="file" accept="image/*" capture="environment"></label>
+  <label class="btn alt">Upload<input type="file" accept="image/*"></label>
+</div>
+<img id="preview" alt="Selected meal" hidden>
+<div id="result" aria-live="polite"></div>
+<h2>Today</h2>
+<div id="log" class="card"></div>
+
+<script>
+const KEY = 'foodlog.v1';
+const $ = (id) => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const today = () => new Date().toLocaleDateString('en-CA');
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+const save = (meals) => { try { localStorage.setItem(KEY, JSON.stringify(meals)); } catch { alert('Could not save: browser storage is blocked or full.'); } };
+
+const total = (dishes) => dishes.reduce((t, d) => d.kcal ? { low: t.low + d.kcal.low, likely: t.likely + d.kcal.likely, high: t.high + d.kcal.high } : t, { low: 0, likely: 0, high: 0 });
+const show = (k) => (k.high - k.low > k.likely * 0.12) ? `${k.low}–${k.high} kcal` : `~${k.likely} kcal`;
+const uncounted = (dishes) => dishes.filter((d) => !d.kcal).length;
+
+function putMeal(meal) {
+  const meals = load().filter((m) => m.id !== meal.id);
+  meals.push(meal);
+  save(meals);
+  renderLog();
+}
+
+function renderLog() {
+  const meals = load().filter((m) => m.day === today()).sort((a, b) => a.id - b.id);
+  const box = $('log');
+  box.replaceChildren();
+  if (!meals.length) return box.append(el('small', 'No meals yet.'));
+  const all = meals.flatMap((m) => m.dishes);
+  box.append(el('div', show(total(all)), 'total'));
+  if (uncounted(all)) box.append(el('small', `${uncounted(all)} item(s) not counted.`));
+  for (const m of meals) {
+    const row = el('div', null, 'row');
+    const left = el('div', m.dishes.map((d) => d.name).join(', '));
+    left.append(el('small', `${new Date(m.id).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · ${show(total(m.dishes))}`));
+    const del = el('button', 'Delete');
+    del.onclick = () => { save(load().filter((x) => x.id !== m.id)); renderLog(); };
+    row.append(left, del);
+    box.append(row);
+  }
+}
+
+function renderMeal(meal, question, meta) {
+  const card = el('div', null, 'card');
+  card.append(el('div', show(total(meal.dishes)), 'total'));
+  if (uncounted(meal.dishes)) card.append(el('small', `Excludes ${uncounted(meal.dishes)} item(s) not in the table.`));
+  for (const d of meal.dishes) {
+    const row = el('div', null, 'row');
+    const left = el('div', d.name);
+    const grams = d.gramsHigh - d.gramsLow > d.grams * 0.12 ? `${d.gramsLow}–${d.gramsHigh} g` : `~${d.grams} g`;
+    left.append(el('small', d.matched ? `${grams} · table: ${d.matched}${d.exact ? '' : ' (closest match)'} · ${d.kcalPer100g} kcal/100 g` : `${grams} · not in table`));
+    row.append(left, el('div', d.kcal ? show(d.kcal) : '—'));
+    card.append(row);
+  }
+  if (question) {
+    const q = el('div', null, 'card');
+    q.append(el('b', question.text), el('br'));
+    for (const o of question.options) {
+      const b = el('button', o.label);
+      b.onclick = () => {
+        meal.dishes[question.dishIndex] = o.dish;
+        putMeal(meal);
+        renderMeal(meal, null, meta);
+      };
+      q.append(b);
+    }
+    card.append(q);
+  }
+  card.append(el('small', 'Saved to today’s log.'), el('small', meta));
+  $('result').replaceChildren(card);
+}
+
+const message = (text) => $('result').replaceChildren(el('div', text, 'card'));
+
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const scale = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * scale);
+    c.height = Math.round(img.naturalHeight * scale);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.82);
+  } finally { URL.revokeObjectURL(url); }
+}
+
+let busy = false;
+async function analyze(file) {
+  if (busy) return;
+  busy = true;
+  const start = performance.now();
+  message('Looking at your photo…');
+  try {
+    const image = await shrink(file).catch(() => { throw new Error('Could not read that image. Try a JPEG or PNG.'); });
+    $('preview').src = image;
+    $('preview').hidden = false;
+    const res = await fetch('/analyze', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ image }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Server error ${res.status}`);
+    $('sample').hidden = data.table !== 'SAMPLE';
+    const secs = ((performance.now() - start) / 1000).toFixed(1);
+    const cost = data.costUsd == null ? 'cost unknown' : `$${data.costUsd.toFixed(4)}`;
+    const meta = `Time ${secs}s · cost ${cost} · ${data.model}`;
+    if (!data.isFood) return message(`This does not look like food, so nothing was logged. ${meta}`);
+    const meal = { id: Date.now(), day: today(), dishes: data.dishes };
+    putMeal(meal);
+    renderMeal(meal, data.question, meta);
+  } catch (err) {
+    message(err.message);
+  } finally { busy = false; }
+}
+
+for (const input of document.querySelectorAll('input[type=file]')) {
+  input.onchange = () => { if (input.files[0]) analyze(input.files[0]); input.value = ''; };
+}
+// Label the sample table before the first photo.
+fetch('/analyze').then((r) => r.json()).then((d) => { $('sample').hidden = d.table !== 'SAMPLE'; }).catch(() => {});
+renderLog();
+</script>
+</body>
+</html>
