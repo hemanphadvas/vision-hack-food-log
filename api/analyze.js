@@ -1,4 +1,4 @@
-import { look } from '../lib/vision.js';
+import { apiKey, look } from '../lib/vision.js';
 import { loadTable } from '../lib/foods.js';
 import { buildMeal } from '../lib/calc.js';
 
@@ -16,7 +16,7 @@ export default async function handler(req, res) {
   const m = /^data:([^;]+);base64,([A-Za-z0-9+/=]+)$/.exec(req.body?.image || '');
   if (!m || !TYPES.has(m[1])) return reply(res, 400, { error: 'Send {"image": "data:image/jpeg;base64,..."}' });
   if (m[2].length > 4_000_000) return reply(res, 413, { error: 'Photo too large' });
-  if (!process.env.GEMINI_API_KEY) return reply(res, 500, { error: 'GEMINI_API_KEY is not set on the server' });
+  if (!apiKey()) return reply(res, 500, { error: 'GEMINI_API_KEY is not set on the server' });
   try {
     const table = await loadTable();
     const { seen, ...usage } = await look(m[2], m[1]);
