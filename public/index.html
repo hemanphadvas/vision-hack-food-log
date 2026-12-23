@@ -42,6 +42,16 @@
   main { display: flex; flex-direction: column; }
   #meal { order: -1; }
   .error { border: 1px solid var(--ring); }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+  .tile { background: #2c2c2e; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; }
+  .tile b { font-size: 1.3rem; } .tile span { font-size: .75rem; color: var(--dim); }
+  .stack { display: flex; gap: 2px; height: 14px; border-radius: 7px; overflow: hidden; background: #2c2c2e; }
+  .item { padding: 6px 0 10px; border-bottom: 1px solid var(--line); }
+  .item .row { border: 0; padding: 4px 0; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
+  .gauge { position: relative; height: 8px; border-radius: 4px; background: #2c2c2e; margin: 2px 0 6px; }
+  .gauge i { position: absolute; top: 0; bottom: 0; border-radius: 4px; opacity: .65; }
+  .gauge em { position: absolute; top: -3px; width: 3px; height: 14px; margin-left: -1px; border-radius: 2px; background: #fff; }
   img { max-height: 30vh; }
   @media (min-width: 860px) {
     body { max-width: 920px; }
@@ -159,31 +169,67 @@ function renderLog() {
   }
 }
 
-function itemRow(name, detail, kcal) {
-  const row = el('div', null, 'row');
-  const left = el('div', name);
-  left.append(el('small', detail));
-  const right = el('div', kcal ? `${kcal.likely} kcal` : '—', 'kcal');
-  if (kcal) right.append(el('small', range(kcal)));
-  row.append(left, right);
-  return row;
+const COLORS = ['#fa114f', '#30d158', '#64d2ff', '#ff9f0a', '#bf5af2', '#ffd60a', '#5e5ce6', '#ac8e68'];
+const paint = (node, styles) => (Object.assign(node.style, styles), node);
+
+function tile(label, value, unit) {
+  const box = el('div', null, 'tile');
+  const big = el('b', value);
+  big.append(el('span', ` ${unit}`));
+  box.append(el('small', label), big);
+  return box;
+}
+
+// Predicted weight: the band is the range, the white mark is the likely value.
+function gauge(d, max, color) {
+  const track = el('div', null, 'gauge');
+  track.setAttribute('role', 'img');
+  track.setAttribute('aria-label', `${d.gramsLow} to ${d.gramsHigh} grams, likely ${d.grams}`);
+  track.append(
+    paint(el('i'), { left: `${(100 * d.gramsLow) / max}%`, width: `${(100 * (d.gramsHigh - d.gramsLow)) / max}%`, background: color }),
+    paint(el('em'), { left: `${(100 * d.grams) / max}%` }),
+  );
+  return track;
 }
 
 function rates(d) {
   if (d.kcalPer100g == null) return 'no calorie data';
-  if (d.tablePer100g && d.webPer100g) return `${d.kcalPer100g} kcal/100 g (mean of table ${d.tablePer100g} and web ${d.webPer100g})`;
-  return `${d.kcalPer100g} kcal/100 g (${d.tablePer100g ? 'table only' : 'web only'})`;
+  return [d.tablePer100g && `table ${d.tablePer100g}`, d.webPer100g && `web ${d.webPer100g}`].filter(Boolean).join(' · ') + ` → ${d.kcalPer100g} kcal/100 g`;
 }
 
 function renderMeal(meal, question, info) {
   const card = el('div', null, 'card');
   const sum = total(items(meal));
-  card.append(el('div', `${sum.likely} kcal`, 'total'), el('small', range(sum) || 'mean estimate'));
+  const parts = [...meal.dishes.map((d) => ({ ...d, label: d.name })), ...(meal.extras || []).map((x) => ({ ...x, label: `${x.type} on ${x.on}`, extra: true }))]
+    .map((p, i) => ({ ...p, color: COLORS[i % COLORS.length] }));
+  const weight = parts.reduce((t, p) => t + p.grams, 0);
+  const max = Math.max(...parts.map((p) => p.gramsHigh), 1);
+
+  card.append(el('small', 'CALORIES'), el('div', `${sum.likely} kcal`, 'total'), el('small', range(sum) || 'mean estimate'));
+  const extraKcal = total(meal.extras || []).likely;
+  const tiles = el('div', null, 'tiles');
+  tiles.append(tile('Predicted size', weight, 'g'), tile('Items', meal.dishes.length, ''), tile('Added fats and toppings', extraKcal, 'kcal'));
+  card.append(tiles);
+
+  const stack = el('div', null, 'stack');
+  stack.setAttribute('aria-hidden', 'true');
+  for (const p of parts) if (p.kcal) stack.append(paint(el('i'), { flexGrow: p.kcal.likely, background: p.color }));
+  card.append(stack);
+
+  for (const p of parts) {
+    const block = el('div', null, 'item');
+    const head = el('div', null, 'row');
+    const name = el('div', p.label);
+    name.prepend(paint(el('span', null, 'dot'), { background: p.color }));
+    const share = p.kcal && sum.likely ? ` · ${Math.round((100 * p.kcal.likely) / sum.likely)}%` : '';
+    head.append(name, el('div', p.kcal ? `${p.kcal.likely} kcal${share}` : '—', 'kcal'));
+    block.append(head, gauge(p, max, p.color), el('small', `Size ${grams(p)}${p.confidence ? ` · confidence ${p.confidence}` : ''}${p.extra ? ` · level ${p.level}` : ''}`));
+    block.append(el('small', p.extra ? `${p.kcalPer100g} kcal/100 g` : `${rates(p)}${p.matched && !p.exact ? ` · closest table match: ${p.matched}` : ''}`));
+    card.append(block);
+  }
   const missing = meal.dishes.filter((d) => !d.kcal).length;
   if (missing) card.append(el('small', `Excludes ${missing} item(s) with no calorie data.`));
-  for (const d of meal.dishes) card.append(itemRow(d.name, `${grams(d)} · ${rates(d)}${d.matched && !d.exact ? ` · closest table match: ${d.matched}` : ''}`, d.kcal));
-  for (const x of meal.extras || []) card.append(itemRow(`+ ${x.type} (${x.level})`, `on ${x.on} · ${grams(x)} · ${x.kcalPer100g} kcal/100 g`, x.kcal));
-  if (!(meal.extras || []).length) card.append(el('small', 'No extra oil, butter or toppings seen.'));
+  if (!(meal.extras || []).length) card.append(el('small', 'Oil, butter and toppings: none visible.'));
   if (question) {
     const q = el('div', null, 'card');
     q.append(el('b', question.text), el('br'));
