@@ -26,6 +26,8 @@ export default async function handler(req, res) {
   } catch (err) {
     console.error(err);
     const why = [400, 401, 403].includes(err?.status) ? 'Gemini rejected the request, check the API key' : err?.status === 429 ? 'Free quota used up or rate limited, try again later' : 'Analysis failed, try again';
-    reply(res, 502, { error: why });
+    // The upstream message names the cause and never contains the key.
+    const detail = err?.name === 'TimeoutError' ? 'the model took too long' : String(err?.message || err).slice(0, 220);
+    reply(res, 502, { error: `${why} (${detail})` });
   }
 }

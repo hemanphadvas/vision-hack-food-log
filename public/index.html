@@ -38,12 +38,24 @@
   .col { height: 70px; width: 10px; border-radius: 5px; background: #fa114f22; display: flex; align-items: flex-end; overflow: hidden; }
   .col i { width: 100%; background: var(--ring); border-radius: 5px; }
   .warn { color: #ffb340; font-size: .8rem; margin-top: 8px; }
+  .ring { width: 180px; height: 180px; }
+  main { display: flex; flex-direction: column; }
+  #meal { order: -1; }
+  .error { border: 1px solid var(--ring); }
+  img { max-height: 30vh; }
+  @media (min-width: 860px) {
+    body { max-width: 920px; }
+    main { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+    #meal { order: 0; }
+  }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <h1>Food Log</h1>
 
+<main>
+<section>
 <div class="card hero">
   <svg class="ring" viewBox="0 0 220 220" role="img" aria-labelledby="ringNum ringSub">
     <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fa114f"/><stop offset="1" stop-color="#ff5e8a"/></linearGradient></defs>
@@ -56,13 +68,18 @@
   <div class="warn" id="sample" hidden><b>Sample nutrition table</b>, not INDB. Values are rough.</div>
 </div>
 
-<img id="preview" alt="Selected meal" hidden>
-<div id="result" aria-live="polite"></div>
-
 <h2>Last 7 days</h2>
 <div class="card week" id="week"></div>
 <h2 id="dayTitle">Today</h2>
 <div id="log" class="card"></div>
+
+</section>
+<section id="meal">
+<div id="result" aria-live="polite"></div>
+<img id="preview" alt="Selected meal" hidden>
+
+</section>
+</main>
 
 <div class="bar">
   <label class="btn">Take photo<input type="file" accept="image/*" capture="environment"></label>
@@ -198,7 +215,7 @@ function renderMeal(meal, question, info) {
   $('result').replaceChildren(card);
 }
 
-const message = (text) => $('result').replaceChildren(el('div', text, 'card'));
+const message = (text, cls = '') => $('result').replaceChildren(el('div', text, `card ${cls}`));
 
 async function shrink(file) {
   const url = URL.createObjectURL(file);
@@ -220,13 +237,16 @@ async function analyze(file) {
   if (busy) return;
   busy = true;
   const start = performance.now();
-  message('Finding the food, sizing it and looking up calories…');
-  $('result').scrollIntoView({ behavior: 'smooth' });
+  const tick = () => message(`Finding the food, sizing it and looking up calories… ${Math.round((performance.now() - start) / 1000)}s`);
+  tick();
+  const timer = setInterval(tick, 1000);
+  scrollTo({ top: 0, behavior: 'smooth' });
   try {
     const image = await shrink(file).catch(() => { throw new Error('Could not read that image. Try a JPEG or PNG.'); });
     $('preview').src = image;
     $('preview').hidden = false;
-    const res = await fetch('/analyze', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ image }) });
+    const res = await fetch('/analyze', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ image }), signal: AbortSignal.timeout(58_000) });
+    clearInterval(timer);
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || `Server error ${res.status}`);
     $('sample').hidden = data.table !== 'SAMPLE';
@@ -238,8 +258,9 @@ async function analyze(file) {
     putMeal(meal);
     renderMeal(meal, data.question, { meta, scale: data.scale, sources: data.sources, webStatus: data.webStatus });
   } catch (err) {
-    message(err.message);
-  } finally { busy = false; }
+    clearInterval(timer);
+    message(err.name === 'TimeoutError' ? 'The server took too long. Try again.' : err.message, 'error');
+  } finally { clearInterval(timer); busy = false; }
 }
 
 for (const input of document.querySelectorAll('input[type=file]')) {

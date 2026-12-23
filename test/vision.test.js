@@ -17,7 +17,7 @@ test('falls back to the next model when quota runs out', async () => {
 test('a bad key is not retried', async () => {
   resetModels();
   let calls = 0;
-  globalThis.fetch = async () => (calls++, new Response('{}', { status: 400 }));
+  globalThis.fetch = async () => (calls++, Response.json({ error: { message: 'API key not valid.' } }, { status: 400 }));
   await assert.rejects(look('AAAA', 'image/jpeg'), { status: 400 });
   assert.equal(calls, 1);
 });
@@ -36,4 +36,15 @@ test('web values count only when a search really ran', async () => {
   assert.deepEqual((await lookupWeb(['Roti'])).web, {});
   globalThis.fetch = answer({ groundingMetadata: { webSearchQueries: ['roti kcal'] } });
   assert.deepEqual(await lookupWeb(['Roti']), { web: { roti: 280 }, sources: [], status: 'ok' });
+});
+
+test('a refused schema is retried without it', async () => {
+  resetModels();
+  const sent = [];
+  globalThis.fetch = async (url, init) => {
+    sent.push(JSON.parse(init.body).generationConfig.responseJsonSchema !== undefined);
+    return sent.length === 1 ? Response.json({ error: { message: 'Invalid schema.' } }, { status: 400 }) : Response.json(ok);
+  };
+  await look('AAAA', 'image/jpeg');
+  assert.deepEqual(sent, [true, false]);
 });
