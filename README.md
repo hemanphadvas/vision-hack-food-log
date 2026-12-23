@@ -6,18 +6,18 @@ Photograph a meal on your phone. A vision model names each dish and estimates gr
 
 ## Run
 
-Needs Node 20.12+ and a free [Gemini API key](https://aistudio.google.com/apikey).
+Needs Node 20.12+ and a free [Groq API key](https://console.groq.com/keys).
 
 ```bash
-GEMINI_API_KEY=your-key npm start
+GROQ_API_KEY=your-key npm start
 ```
 
-Open http://localhost:3000. `npm start` installs dependencies first. A `.env` file with `GEMINI_API_KEY=` also works (git-ignored).
+Open http://localhost:3000. `npm start` installs dependencies first. A `.env` file with `GROQ_API_KEY=` also works (git-ignored).
 
 ## Deploy to Vercel
 
 1. In Vercel: **Add New > Project**, import this repo. No build settings needed.
-2. Add the environment variable `GEMINI_API_KEY`, then **Deploy**.
+2. Add the environment variable `GROQ_API_KEY`, then **Deploy**.
 
 ## INDB
 
@@ -26,8 +26,8 @@ Put the INDB `.csv` or `.xlsx` (columns `food_name`, `energy_kcal` per 100 g; fi
 ## How it works
 
 - `POST /analyze` with `{"image": "data:image/jpeg;base64,..."}`.
-- Gemini (`gemini-3.5-flash-lite` for speed, override with `GEMINI_MODEL`; falls back to `gemini-flash-latest`, then `gemini-3.8-flash`, if a model is slow or unavailable) separates the food from plate, hand, tray and spoon, uses them to judge size, and returns dish names, grams, visible extras (oil, ghee, butter, cream, sugar, nuts and so on) and at most one question.
-- A second call uses Google Search for typical kcal per 100 g of each dish. It is ignored unless a search actually ran.
+- A Groq vision model (`qwen/qwen3.8-27b`, override with `GROQ_MODEL`; falls back to `qwen/qwen3.6-27b`) separates the food from plate, hand, tray and spoon, uses them to judge size, and returns dish names, grams, visible extras and at most one question.
+- A second call to `groq/compound-mini` searches the web for typical kcal per 100 g. It is ignored unless a search actually ran.
 - `lib/calc.js` does all the arithmetic. The rate is the mean of the table and web values, or whichever exists; the app shows which. The web number is read from search results by the model, so it is less reliable than a table.
 - Extras are priced from a small fixed list in `lib/calc.js`.
 - The headline is the likely value, with a range beneath when unsure.
@@ -44,4 +44,4 @@ Put the INDB `.csv` or `.xlsx` (columns `food_name`, `energy_kcal` per 100 g; fi
 - Hidden oil, ghee and sugar are invisible; only visible extras are added, and table values assume a typical recipe.
 - The log is per browser. No sync or export.
 - `/analyze` has no login or rate limit: anyone with the URL can use up your free quota.
-- Free tier limits are low, and Google's terms allow free-tier inputs (your photos) to be used to improve its products.
+- Free tier limits are low, and your photos are sent to Groq, so check its data terms.

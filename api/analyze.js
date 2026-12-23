@@ -16,7 +16,7 @@ export default async function handler(req, res) {
   const m = /^data:([^;]+);base64,([A-Za-z0-9+/=]+)$/.exec(req.body?.image || '');
   if (!m || !TYPES.has(m[1])) return reply(res, 400, { error: 'Send {"image": "data:image/jpeg;base64,..."}' });
   if (m[2].length > 4_000_000) return reply(res, 413, { error: 'Photo too large' });
-  if (!apiKey()) return reply(res, 500, { error: 'GEMINI_API_KEY is not set on the server' });
+  if (!apiKey()) return reply(res, 500, { error: 'GROQ_API_KEY is not set on the server' });
   try {
     const table = await loadTable();
     const { seen, ...usage } = await look(m[2], m[1]);
@@ -25,7 +25,7 @@ export default async function handler(req, res) {
     reply(res, 200, { ...buildMeal(seen, table.foods, web), webStatus: status, sources, table: table.source, ...usage, ms: Date.now() - start });
   } catch (err) {
     console.error(err);
-    const why = [400, 401, 403].includes(err?.status) ? 'Gemini rejected the request, check the API key' : err?.status === 429 ? 'Free quota used up or rate limited, try again later' : 'Analysis failed, try again';
+    const why = [400, 401, 403].includes(err?.status) ? 'Groq rejected the request, check the API key' : err?.status === 429 ? 'Free quota used up or rate limited, try again later' : 'Analysis failed, try again';
     // The upstream message names the cause and never contains the key.
     const detail = err?.name === 'TimeoutError' ? 'the model took too long' : String(err?.message || err).slice(0, 220);
     reply(res, 502, { error: `${why} (${detail})` });
