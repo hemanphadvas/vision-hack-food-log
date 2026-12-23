@@ -26,7 +26,7 @@ Put the INDB `.csv` or `.xlsx` (columns `food_name`, `energy_kcal` per 100 g; fi
 ## How it works
 
 - `POST /analyze` with `{"image": "data:image/jpeg;base64,..."}`.
-- Gemini (`gemini-3.8-flash`, override with `GEMINI_MODEL`; falls back to `gemini-flash-latest`, then `gemini-3.5-flash-lite`) separates the food from plate, hand, tray and spoon, uses them to judge size, and returns dish names, grams, visible extras (oil, ghee, butter, cream, sugar, nuts and so on) and at most one question.
+- Gemini (`gemini-3.5-flash-lite` for speed, override with `GEMINI_MODEL`; falls back to `gemini-flash-latest`, then `gemini-3.8-flash`, if a model is slow or unavailable) separates the food from plate, hand, tray and spoon, uses them to judge size, and returns dish names, grams, visible extras (oil, ghee, butter, cream, sugar, nuts and so on) and at most one question.
 - A second call uses Google Search for typical kcal per 100 g of each dish. It is ignored unless a search actually ran.
 - `lib/calc.js` does all the arithmetic. The rate is the mean of the table and web values, or whichever exists; the app shows which. The web number is read from search results by the model, so it is less reliable than a table.
 - Extras are priced from a small fixed list in `lib/calc.js`.

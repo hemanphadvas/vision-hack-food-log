@@ -48,3 +48,13 @@ test('a refused schema is retried without it', async () => {
   await look('AAAA', 'image/jpeg');
   assert.deepEqual(sent, [true, false]);
 });
+
+test('a slow model is skipped', async () => {
+  resetModels();
+  let calls = 0;
+  globalThis.fetch = async () => {
+    if (++calls === 1) throw new DOMException('slow', 'TimeoutError');
+    return Response.json(ok);
+  };
+  assert.equal((await look('AAAA', 'image/jpeg')).model, MODELS[1]);
+});
