@@ -1,4 +1,5 @@
 {
+  "framework": null,
   "rewrites": [{ "source": "/analyze", "destination": "/api/analyze" }],
   "functions": { "api/analyze.js": { "maxDuration": 60, "includeFiles": "{data,lib}/**" } }
 }

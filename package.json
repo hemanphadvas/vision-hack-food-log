@@ -7,7 +7,7 @@
   },
   "scripts": {
     "prestart": "npm install --no-audit --no-fund",
-    "start": "node server.js",
+    "start": "node dev.js",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
